@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>毕链科技 | AI 咨询与智能体开发</title>
+  <meta name="description" content="北京毕链科技有限公司提供 AI 落地咨询、智能体开发、企业知识库与 RAG、流程自动化与模型接入治理，帮企业把 AI 从演示做成可交付、可度量、可运维的生产系统。">
+  <link rel="canonical" href="https://www.byteonchain.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="毕链科技">
+  <meta property="og:title" content="毕链科技 | AI 咨询与智能体开发">
+  <meta property="og:description" content="AI 落地咨询、智能体开发、企业知识库与 RAG、流程自动化与模型接入治理。">
+  <meta property="og:url" content="https://www.byteonchain.com/">
+  <meta property="og:image" content="https://www.byteonchain.com/bilian-logo.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/bilian-logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans SC', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              dark: '#0A0F1A',
+              navy: '#0F172A',
+              blue: '#0EA5E9',
+              cyan: '#38BDF8',
+              orange: '#F97316',
+              amber: '#FBBF24',
+              surface: 'rgba(255,255,255,0.03)',
+              border: 'rgba(255,255,255,0.08)',
+            }
+          },
+          backgroundImage: {
+            'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+            'hero-glow': 'radial-gradient(circle at 50% 0%, rgba(14,165,233,0.18), transparent 55%), radial-gradient(circle at 80% 60%, rgba(249,115,22,0.10), transparent 45%)',
+          },
+          animation: {
+            'float': 'float 6s ease-in-out infinite',
+            'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'shimmer': 'shimmer 2.5s linear infinite',
+            'spin-slow': 'spin 20s linear infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0)' },
+              '50%': { transform: 'translateY(-20px)' },
+            },
+            shimmer: {
+              '0%': { backgroundPosition: '-1000px 0' },
+              '100%': { backgroundPosition: '1000px 0' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --brand-dark: #0A0F1A;
+      --brand-navy: #0F172A;
+      --brand-blue: #0EA5E9;
+      --brand-cyan: #38BDF8;
+      --brand-orange: #F97316;
+      --brand-amber: #FBBF24;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--brand-dark);
+      color: #f8fafc;
+      font-family: 'Inter', 'Noto Sans SC', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #0ea5e9, #f97316);
+      border-radius: 4px;
+    }
+
+    #particle-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 40%, #f97316 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .gradient-text-blue {
+      background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    }
+
+    .glass-card-hover:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(56, 189, 248, 0.3);
+      box-shadow: 0 12px 48px rgba(14, 165, 233, 0.15);
+      transform: translateY(-8px);
+    }
+
+    .glow-blue {
+      box-shadow: 0 0 60px rgba(14, 165, 233, 0.2);
+    }
+
+    .glow-orange {
+      box-shadow: 0 0 60px rgba(249, 115, 22, 0.15);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+      color: white;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .btn-primary:hover::before {
+      left: 100%;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 10px 40px rgba(14, 165, 233, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: white;
+      transition: all 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: #f97316;
+      background: rgba(249, 115, 22, 0.1);
+    }
+
+    .reveal, .stagger-children > * {
+      opacity: 1;
+      transform: translateY(0);
+      transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.animate {
+      opacity: 0;
+      transform: translateY(40px);
+    }
+
+    .reveal.animate.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .stagger-children.animate > * {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .stagger-children.animate.active > *:nth-child(1) { transition-delay: 0ms; opacity: 1; transform: translateY(0); }
+    .stagger-children.animate.active > *:nth-child(2) { transition-delay: 100ms; opacity: 1; transform: translateY(0); }
+    .stagger-children.animate.active > *:nth-child(3) { transition-delay: 200ms; opacity: 1; transform: translateY(0); }
+    .stagger-children.animate.active > *:nth-child(4) { transition-delay: 300ms; opacity: 1; transform: translateY(0); }
+    .stagger-children.animate.active > *:nth-child(5) { transition-delay: 400ms; opacity: 1; transform: translateY(0); }
+    .stagger-children.animate.active > *:nth-child(6) { transition-delay: 500ms; opacity: 1; transform: translateY(0); }
+
+    .hero-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(14, 165, 233, 0.1);
+      animation: spin 30s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .nav-scrolled {
+      background: rgba(10, 15, 26, 0.92);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: 0 12px 48px rgba(0, 0, 0, 0.45), 0 0 24px rgba(14, 165, 233, 0.08);
+    }
+
+    .nav-progress-track {
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .nav-scrolled .nav-progress-track {
+      opacity: 1;
+    }
+
+    .progress-bar {
+      background: linear-gradient(90deg, #0ea5e9, #f97316);
+      background-size: 200% 100%;
+      animation: gradient-shift 3s ease infinite;
+    }
+
+    @keyframes gradient-shift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .mobile-menu {
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
+    }
+
+    .mobile-menu.open {
+      transform: translateX(0);
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: #0ea5e9;
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+    }
+
+    .noise-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.02;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+  </style>
+</head>
+
+<body class="antialiased relative">
+  <div class="noise-overlay"></div>
+  <canvas id="particle-canvas"></canvas>
+
+  <nav id="navbar" class="fixed top-0 left-0 w-full z-50 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        <a href="/" class="flex items-center group flex-shrink-0 transition-transform duration-300 hover:scale-105">
+          <img src="/bilian-logo.png" alt="毕链科技" class="h-14 lg:h-16 w-auto object-contain transition-all duration-300 group-hover:drop-shadow-[0_0_28px_rgba(56,189,248,0.5)]">
+        </a>
+        <div class="hidden lg:flex items-center gap-8">
+          <a href="#services" class="text-sm font-medium text-slate-300 hover:text-white transition-colors">服务</a>
+          <a href="#method" class="text-sm font-medium text-slate-300 hover:text-white transition-colors">交付方法</a>
+          <a href="#who" class="text-sm font-medium text-slate-300 hover:text-white transition-colors">适合谁</a>
+          <a href="#news" class="text-sm font-medium text-slate-300 hover:text-white transition-colors">资讯</a>
+          <a href="#faq" class="text-sm font-medium text-slate-300 hover:text-white transition-colors">常见问题</a>
+          <a href="#contact" class="btn-primary px-5 py-2.5 rounded-full text-sm font-semibold inline-flex items-center gap-2">开始咨询
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </a>
+        </div>
+        <button id="mobile-menu-btn" class="lg:hidden p-2 text-white" aria-label="打开菜单">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+      </div>
+    </div>
+    <div id="mobile-menu" class="mobile-menu fixed top-0 right-0 w-72 h-full bg-slate-900/95 backdrop-blur-xl border-l border-white/10 z-50 lg:hidden">
+      <div class="p-6">
+        <button id="mobile-menu-close" class="absolute top-6 right-6 text-slate-400 hover:text-white" aria-label="关闭菜单">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+        <div class="mt-12 flex flex-col gap-6">
+          <a href="#services" class="text-lg font-medium text-slate-300 hover:text-white">服务</a>
+          <a href="#method" class="text-lg font-medium text-slate-300 hover:text-white">交付方法</a>
+          <a href="#who" class="text-lg font-medium text-slate-300 hover:text-white">适合谁</a>
+          <a href="#news" class="text-lg font-medium text-slate-300 hover:text-white">资讯</a>
+          <a href="#faq" class="text-lg font-medium text-slate-300 hover:text-white">常见问题</a>
+          <a href="#contact" class="btn-primary px-6 py-3 rounded-full text-center font-semibold mt-4">开始咨询</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <section id="hero" class="relative min-h-screen flex items-center justify-center overflow-hidden">
+    <div class="absolute inset-0 bg-hero-glow z-0"></div>
+    <div class="absolute inset-0 grid-bg z-0"></div>
+    <div class="hero-ring w-[600px] h-[600px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-0"></div>
+    <div class="hero-ring w-[800px] h-[800px] top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-0" style="animation-duration:45s;animation-direction:reverse;"></div>
+    <div class="absolute top-1/4 left-1/4 w-72 h-72 bg-brand-blue/10 rounded-full blur-3xl animate-float z-0"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-brand-orange/10 rounded-full blur-3xl animate-float z-0" style="animation-delay:2s;"></div>
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center pt-28 pb-20">
+      <div class="reveal">
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card mb-8">
+          <span class="w-2 h-2 rounded-full bg-brand-cyan animate-pulse-slow"></span>
+          <span class="text-sm text-slate-300">AI 咨询 · 智能体开发 · 企业知识库</span>
+        </div>
+      </div>
+      <h1 class="reveal text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight leading-[1.1] mb-8">
+        把 AI 从演示<br>做成<span class="gradient-text">生产系统</span>
+      </h1>
+      <p class="reveal text-lg sm:text-xl md:text-2xl text-slate-400 max-w-3xl mx-auto mb-12 leading-relaxed">
+        北京毕链科技有限公司专注 AI 咨询与智能体开发，<br class="hidden md:block">
+        帮企业把 AI 做成<span class="text-white font-medium">可交付、可度量、可运维</span>的生产系统。
+      </p>
+      <div class="reveal flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a href="#contact" class="btn-primary px-8 py-4 rounded-full text-base font-semibold flex items-center gap-2">预约 AI 咨询
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+        </a>
+        <a href="#services" class="btn-secondary px-8 py-4 rounded-full text-base font-semibold">查看服务</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="services" class="relative py-32 z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-20 reveal">
+        <span class="inline-block px-4 py-1.5 rounded-full text-sm font-medium text-brand-cyan bg-brand-cyan/10 border border-brand-cyan/20 mb-6">我们的服务</span>
+        <h2 class="text-4xl md:text-5xl lg:text-6xl font-bold mb-6"><span class="gradient-text">从咨询到交付</span></h2>
+        <p class="text-lg text-slate-400 max-w-2xl mx-auto">先诊断、再试点、后扩围。每一步都有明确的交付物和验收标准。</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 stagger-children">
+        <div class="glass-card glass-card-hover rounded-3xl p-8 transition-all duration-500 group">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-cyan/20 to-brand-blue/20 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+            <svg class="w-7 h-7 text-brand-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-3">AI 落地咨询</h3>
+          <p class="text-slate-400 leading-relaxed mb-4">先把账算清，再决定做什么。我们从业务场景出发，评估机会、成本与风险，给出可执行的路线图和试点设计，避免为追热点而上项目。</p>
+          <ul class="space-y-2 text-sm text-slate-400"><li class="flex items-start gap-2"><span class="w-1 h-1 rounded-full bg-brand-cyan mt-2 flex-shrink-0"></span>场景诊断与机会评估</li><li class="flex items-start gap-2"><span class="w-1 h-1 rounded-full bg-brand-cyan mt-2 flex-shrink-0"></span>路线图与 ROI 测算</li><li class="flex items-start gap-2"><span class="w-1 h-1 rounded-full bg-brand-cyan mt-2 flex-shrink-0"></span>试点设计与验收标准</li></ul>
+        </div>
+        <div class="glass-card glass-card-hover rounded-3xl p-8 transition-all duration-500 group">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-cyan/20 to-brand-blue/20 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+            <svg class="w-7 h-7 text-brand-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-3">智能体开发</h3>
+          <p class="text-slate-400 leading-relaxed mb-4">为具体岗位和流程开发企业智能体与多智能体工作流：能调用工具、查系统、走审批，而不是只会聊天的演示。</p>
+          <ul class="space-y-2 text-sm text-slate-400"><li class="flex items-start gap-2"><span class="w-1 h-1 rounded-full bg-brand-cyan mt-2 flex-shrink-0"></span>企业智能体 / 多智能体工作流</li><li class="flex items-start gap-2"><span class="w-1 h-1 rounded-full bg-brand-cyan mt-2 flex-shrink-0"></span>工具调用与任务编排</li><li class="flex items-start gap-2"><span class="w-1 h-1 rounded-full bg-brand-cyan mt-2 flex-shrink-0"></span>与 ERP、CRM、OA、飞书、企业微信等现有系统集成</li></ul>
+        </div>
+        <div class="glass-card glass-card-hover rounded-3xl p-8 transition-all duration-500 group">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-cyan/20 to-brand-blue/20 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+            <svg class="w-7 h-7 text-brand-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-3">企业知识库与 RAG</h3>
+          <p class="text-slate-400 leading-relaxed mb-4">把散落在文档、工单和制度里的知识整理成可检索、可问答、可溯源的知识库，并按组织权限控制可见范围。</p>
+          <ul class="space-y-2 text-sm text-slate-400"><li class="flex items-start gap-2"><span class="w-1 h-1 rounded-full bg-brand-cyan mt-2 flex-shrink-0"></span>文档治理与知识结构化</li><li class="flex items-start gap-2"><span class="w-1 h-1 rounded-full bg-brand-cyan mt-2 flex-shrink-0"></span>检索问答与答案溯源</li><li class="flex items-start gap-2"><span class="w-1 h-1 rounded-full bg-brand-cyan mt-2 flex-shrink-0"></span>权限控制与更新机制</li></ul>
+        </div>
+        <div class="glass-card glass-card-hover rounded-3xl p-8 transition-all duration-500 group">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-cyan/20 to-brand-blue/20 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+            <svg class="w-7 h-7 text-brand-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-3">流程自动化与模型接入治理</h3>
+          <p class="text-slate-400 leading-relaxed mb-4">把模型调用纳入统一管控：多模型网关、成本与权限、调用审计，以及按数据敏感度选择部署方式。</p>
+          <ul class="space-y-2 text-sm text-slate-400"><li class="flex items-start gap-2"><span class="w-1 h-1 rounded-full bg-brand-cyan mt-2 flex-shrink-0"></span>多模型网关与路由</li><li class="flex items-start gap-2"><span class="w-1 h-1 rounded-full bg-brand-cyan mt-2 flex-shrink-0"></span>成本、权限与审计管控</li><li class="flex items-start gap-2"><span class="w-1 h-1 rounded-full bg-brand-cyan mt-2 flex-shrink-0"></span>私有化部署选项</li></ul>
+        </div>
+        <div class="glass-card glass-card-hover rounded-3xl p-8 transition-all duration-500 group">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-cyan/20 to-brand-blue/20 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+            <svg class="w-7 h-7 text-brand-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"></path></svg>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-3">培训与陪跑</h3>
+          <p class="text-slate-400 leading-relaxed mb-4">面向业务与技术团队的 AI 应用培训，配合试点陪跑，让团队自己能把试点接住、推广开。</p>
+          <ul class="space-y-2 text-sm text-slate-400"><li class="flex items-start gap-2"><span class="w-1 h-1 rounded-full bg-brand-cyan mt-2 flex-shrink-0"></span>团队 AI 应用培训</li><li class="flex items-start gap-2"><span class="w-1 h-1 rounded-full bg-brand-cyan mt-2 flex-shrink-0"></span>试点陪跑与复盘</li><li class="flex items-start gap-2"><span class="w-1 h-1 rounded-full bg-brand-cyan mt-2 flex-shrink-0"></span>内部推广方法支持</li></ul>
+        </div>
+        <div class="glass-card rounded-3xl p-8 flex flex-col justify-center">
+          <h3 class="text-xl font-bold text-white mb-3">不确定从哪开始？</h3>
+          <p class="text-slate-400 leading-relaxed mb-6">先做一次场景诊断，把机会、成本和风险摊开看，再决定做不做、做什么。</p>
+          <a href="#contact" class="inline-flex items-center gap-2 text-brand-cyan hover:text-white transition-colors font-medium">聊聊您的场景 →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="method" class="relative py-32 z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-20 reveal">
+        <span class="inline-block px-4 py-1.5 rounded-full text-sm font-medium text-brand-cyan bg-brand-cyan/10 border border-brand-cyan/20 mb-6">交付方法</span>
+        <h2 class="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">小步验证，<span class="gradient-text">稳步扩围</span></h2>
+        <p class="text-lg text-slate-400 max-w-2xl mx-auto">不做一次性大投入。每个阶段都有可检查的产出，下一步由数据决定。</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 stagger-children">
+        <div class="glass-card rounded-3xl p-8">
+          <div class="text-sm font-bold text-brand-cyan mb-3">01</div>
+          <h3 class="text-xl font-bold text-white mb-3">诊断</h3>
+          <p class="text-slate-400 leading-relaxed">摸清业务流程、数据现状与系统边界，找出值得先做的场景。</p>
+        </div>
+        <div class="glass-card rounded-3xl p-8">
+          <div class="text-sm font-bold text-brand-cyan mb-3">02</div>
+          <h3 class="text-xl font-bold text-white mb-3">试点</h3>
+          <p class="text-slate-400 leading-relaxed">用一个小而完整的试点验证价值，验收标准在开工前定清。</p>
+        </div>
+        <div class="glass-card rounded-3xl p-8">
+          <div class="text-sm font-bold text-brand-cyan mb-3">03</div>
+          <h3 class="text-xl font-bold text-white mb-3">交付</h3>
+          <p class="text-slate-400 leading-relaxed">把试点做成生产系统：集成、权限、审计、监控一并交付。</p>
+        </div>
+        <div class="glass-card rounded-3xl p-8">
+          <div class="text-sm font-bold text-brand-cyan mb-3">04</div>
+          <h3 class="text-xl font-bold text-white mb-3">运营</h3>
+          <p class="text-slate-400 leading-relaxed">上线后持续度量效果与成本，按数据决定扩围还是收敛。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="who" class="relative py-32 z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 reveal">
+        <span class="inline-block px-4 py-1.5 rounded-full text-sm font-medium text-brand-cyan bg-brand-cyan/10 border border-brand-cyan/20 mb-6">适合谁</span>
+        <h2 class="text-4xl md:text-5xl font-bold mb-6">这些情况，<span class="gradient-text">值得先聊聊</span></h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 stagger-children">
+        <div class="glass-card rounded-3xl p-8"><h3 class="text-lg font-bold text-white mb-3">想用 AI，但不知道从哪下手</h3><p class="text-slate-400 leading-relaxed">业务里有大量重复查询、文档处理或跨系统搬运工作，却分不清哪些适合 AI、哪些不适合。</p></div>
+        <div class="glass-card rounded-3xl p-8"><h3 class="text-lg font-bold text-white mb-3">试点做过，但没进生产</h3><p class="text-slate-400 leading-relaxed">演示效果不错，一到集成、权限、稳定性和成本就卡住，需要把试点补成可运维的系统。</p></div>
+        <div class="glass-card rounded-3xl p-8"><h3 class="text-lg font-bold text-white mb-3">知识散落，找答案靠问人</h3><p class="text-slate-400 leading-relaxed">制度、文档、工单散在各处，新人上手慢、口径不一致，希望建成可问答、可溯源的企业知识库。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="news" class="relative py-32 z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 reveal">
+        <span class="inline-block px-4 py-1.5 rounded-full text-sm font-medium text-brand-cyan bg-brand-cyan/10 border border-brand-cyan/20 mb-6">新闻动态</span>
+        <h2 class="text-4xl md:text-5xl font-bold mb-6">最新资讯<span class="gradient-text">与行业洞察</span></h2>
+        <p class="text-lg text-slate-400 max-w-2xl mx-auto">关注 AI 与企业应用的最新动态。</p>
+      </div>
+      <div id="news-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="glass-card rounded-2xl p-6 animate-pulse"><div class="h-4 bg-white/10 rounded w-1/4 mb-4"></div><div class="h-6 bg-white/10 rounded w-3/4 mb-3"></div><div class="h-4 bg-white/10 rounded w-full"></div></div>
+        <div class="glass-card rounded-2xl p-6 animate-pulse hidden md:block"><div class="h-4 bg-white/10 rounded w-1/4 mb-4"></div><div class="h-6 bg-white/10 rounded w-3/4 mb-3"></div><div class="h-4 bg-white/10 rounded w-full"></div></div>
+        <div class="glass-card rounded-2xl p-6 animate-pulse hidden lg:block"><div class="h-4 bg-white/10 rounded w-1/4 mb-4"></div><div class="h-6 bg-white/10 rounded w-3/4 mb-3"></div><div class="h-4 bg-white/10 rounded w-full"></div></div>
+      </div>
+      <div class="text-center mt-12">
+        <a href="https://www.byteonchain.com/cms/blog/" target="_blank" rel="noopener" class="btn-secondary inline-flex items-center gap-2 px-6 py-3 rounded-full">查看全部资讯</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="relative py-32 z-10">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 reveal">
+        <span class="inline-block px-4 py-1.5 rounded-full text-sm font-medium text-brand-cyan bg-brand-cyan/10 border border-brand-cyan/20 mb-6">常见问题</span>
+        <h2 class="text-4xl md:text-5xl font-bold">先把疑问<span class="gradient-text">说清</span></h2>
+      </div>
+      <div class="space-y-4">
+        <details class="glass-card rounded-2xl p-6 group">
+          <summary class="cursor-pointer text-white font-semibold list-none flex items-center justify-between gap-4">我们还没有想清楚要做什么 AI，能找你们吗？<span class="text-brand-cyan text-xl leading-none">+</span></summary>
+          <p class="text-slate-400 leading-relaxed mt-4">可以，这正是 AI 落地咨询解决的问题。我们先做场景诊断与机会评估，给出路线图和试点建议；结论也可能是先不做、先补数据或流程基础。</p>
+        </details>
+        <details class="glass-card rounded-2xl p-6 group">
+          <summary class="cursor-pointer text-white font-semibold list-none flex items-center justify-between gap-4">智能体能接我们现有的系统吗？<span class="text-brand-cyan text-xl leading-none">+</span></summary>
+          <p class="text-slate-400 leading-relaxed mt-4">智能体开发包含与现有系统的集成，例如 ERP、CRM、OA、飞书、企业微信等。具体能接到什么程度，取决于现有系统是否提供接口或可行的对接方式，诊断阶段会先核实。</p>
+        </details>
+        <details class="glass-card rounded-2xl p-6 group">
+          <summary class="cursor-pointer text-white font-semibold list-none flex items-center justify-between gap-4">企业数据会不会被拿去训练模型？<span class="text-brand-cyan text-xl leading-none">+</span></summary>
+          <p class="text-slate-400 leading-relaxed mt-4">部署与模型接入方式按数据敏感度设计，可选私有化部署与统一网关管控，调用可审计。项目启动前会把数据流向、权限与留存方式写清。</p>
+        </details>
+        <details class="glass-card rounded-2xl p-6 group">
+          <summary class="cursor-pointer text-white font-semibold list-none flex items-center justify-between gap-4">一个试点大概怎么推进？<span class="text-brand-cyan text-xl leading-none">+</span></summary>
+          <p class="text-slate-400 leading-relaxed mt-4">先选一个边界清晰的场景，定清验收标准，再开发、集成、上线度量。试点跑通后再决定是否扩围，避免一次性大投入。</p>
+        </details>
+        <details class="glass-card rounded-2xl p-6 group">
+          <summary class="cursor-pointer text-white font-semibold list-none flex items-center justify-between gap-4">你们也做培训吗？<span class="text-brand-cyan text-xl leading-none">+</span></summary>
+          <p class="text-slate-400 leading-relaxed mt-4">做。培训面向业务与技术团队，内容围绕真实工作场景，并可配合试点陪跑，帮助团队接住并推广已上线的应用。</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact" class="relative py-32 z-10 overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-t from-brand-blue/10 via-transparent to-brand-orange/5 z-0"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+        <div class="reveal">
+          <span class="inline-block px-4 py-1.5 rounded-full text-sm font-medium text-brand-cyan bg-brand-cyan/10 border border-brand-cyan/20 mb-6">联系我们</span>
+          <h2 class="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">聊聊您的<br><span class="gradient-text">AI 场景</span></h2>
+          <p class="text-lg text-slate-400 leading-relaxed mb-8">填写右侧表单，提交后将打开您的邮件客户端，内容会自动填好，确认发送即可。我们会根据您描述的场景回复下一步建议。</p>
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-brand-orange/10 flex items-center justify-center">
+              <svg class="w-6 h-6 text-brand-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+            </div>
+            <div><div class="text-sm text-slate-400">办公地点</div><div class="text-white font-medium">北京，中国</div></div>
+          </div>
+          <div class="flex items-center gap-4 mt-4">
+            <div class="w-12 h-12 rounded-xl bg-brand-cyan/10 flex items-center justify-center">
+              <svg class="w-6 h-6 text-brand-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+            </div>
+            <div><div class="text-sm text-slate-400">联系邮箱</div><a href="mailto:hi@byteonchain.com" class="text-white font-medium hover:text-brand-cyan transition-colors">hi@byteonchain.com</a></div>
+          </div>
+        </div>
+        <div class="reveal" style="transition-delay:200ms;">
+          <form id="contact-form" class="glass-card rounded-3xl p-8 md:p-10">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+              <div><label for="name" class="block text-sm font-medium text-slate-300 mb-2">姓名</label>
+              <input type="text" id="name" name="name" required placeholder="您的姓名" class="w-full px-4 py-3 rounded-xl bg-slate-900/50 border border-white/10 text-white placeholder-slate-500 transition-all"></div>
+              <div><label for="company" class="block text-sm font-medium text-slate-300 mb-2">公司</label>
+              <input type="text" id="company" name="company" placeholder="公司名称" class="w-full px-4 py-3 rounded-xl bg-slate-900/50 border border-white/10 text-white placeholder-slate-500 transition-all"></div>
+            </div>
+            <div class="mb-6"><label for="email" class="block text-sm font-medium text-slate-300 mb-2">邮箱</label>
+            <input type="email" id="email" name="email" required placeholder="your@email.com" class="w-full px-4 py-3 rounded-xl bg-slate-900/50 border border-white/10 text-white placeholder-slate-500 transition-all"></div>
+            <div class="mb-6"><label for="service" class="block text-sm font-medium text-slate-300 mb-2">感兴趣的方向</label>
+            <select id="service" name="service" class="w-full px-4 py-3 rounded-xl bg-slate-900/50 border border-white/10 text-white transition-all">
+              <option value="AI 落地咨询" class="bg-slate-900">AI 落地咨询</option>
+              <option value="智能体开发" class="bg-slate-900">智能体开发</option>
+              <option value="企业知识库与 RAG" class="bg-slate-900">企业知识库与 RAG</option>
+              <option value="流程自动化与模型接入治理" class="bg-slate-900">流程自动化与模型接入治理</option>
+              <option value="培训与陪跑" class="bg-slate-900">培训与陪跑</option>
+              <option value="其他" class="bg-slate-900">其他</option>
+            </select></div>
+            <div class="mb-8"><label for="message" class="block text-sm font-medium text-slate-300 mb-2">项目需求</label>
+            <textarea id="message" name="message" rows="4" required placeholder="请简要描述您的业务场景与目标..." class="w-full px-4 py-3 rounded-xl bg-slate-900/50 border border-white/10 text-white placeholder-slate-500 transition-all resize-none"></textarea></div>
+            <button type="submit" class="btn-primary w-full py-4 rounded-xl text-base font-semibold">提交咨询</button>
+            <p id="form-message" class="mt-4 text-center text-sm text-brand-cyan hidden">已为您打开邮件客户端，请确认发送。</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="relative z-10 border-t border-white/10 bg-slate-900/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
+        <div>
+          <a href="/" class="flex items-center mb-6"><img src="/bilian-logo.png" alt="毕链科技" class="h-14 w-auto object-contain"></a>
+          <p class="text-slate-400 text-sm leading-relaxed">北京毕链科技有限公司，专注 AI 咨询与智能体开发，帮企业把 AI 做成可交付、可度量、可运维的生产系统。</p>
+        </div>
+        <div>
+          <h4 class="text-white font-semibold mb-4">服务</h4>
+          <ul class="space-y-3 text-sm text-slate-400">
+            <li><a href="#services" class="hover:text-brand-cyan transition-colors">AI 落地咨询</a></li>
+            <li><a href="#services" class="hover:text-brand-cyan transition-colors">智能体开发</a></li>
+            <li><a href="#services" class="hover:text-brand-cyan transition-colors">企业知识库与 RAG</a></li>
+            <li><a href="#services" class="hover:text-brand-cyan transition-colors">流程自动化与模型接入治理</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-white font-semibold mb-4">公司</h4>
+          <ul class="space-y-3 text-sm text-slate-400">
+            <li><a href="#method" class="hover:text-brand-cyan transition-colors">交付方法</a></li>
+            <li><a href="https://www.byteonchain.com/cms/blog/" class="hover:text-brand-cyan transition-colors">资讯</a></li>
+            <li><a href="#faq" class="hover:text-brand-cyan transition-colors">常见问题</a></li>
+            <li><a href="#contact" class="hover:text-brand-cyan transition-colors">联系方式</a></li>
+            <li><a href="/privacy/" class="hover:text-brand-cyan transition-colors">隐私政策</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+        <p class="text-sm text-slate-500">© 2026 北京毕链科技有限公司</p>
+        <div class="flex gap-6 text-sm text-slate-500">
+          <a href="/privacy/" class="hover:text-white transition-colors">隐私政策</a>
+          <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" class="hover:text-white transition-colors">京ICP备2020044238号-4</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const CONTACT_EMAIL = 'hi@byteonchain.com';
+
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let mouse = { x: null, y: null, radius: 150 };
+    const isTouch = window.matchMedia('(pointer: coarse)').matches;
+    function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    class Particle {
+      constructor() {
+        this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 2 + 0.5;
+        this.speedX = (Math.random() - 0.5) * 0.5; this.speedY = (Math.random() - 0.5) * 0.5;
+        this.color = Math.random() > 0.5 ? 'rgba(14, 165, 233,' : 'rgba(249, 115, 22,';
+      }
+      update() {
+        this.x += this.speedX; this.y += this.speedY;
+        if (this.x > canvas.width) this.x = 0; if (this.x < 0) this.x = canvas.width;
+        if (this.y > canvas.height) this.y = 0; if (this.y < 0) this.y = canvas.height;
+        if (mouse.x != null && !isTouch) {
+          const dx = mouse.x - this.x, dy = mouse.y - this.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < mouse.radius && dist > 0) { this.x -= (dx / dist) * (mouse.radius - dist) / mouse.radius * 2; this.y -= (dy / dist) * (mouse.radius - dist) / mouse.radius * 2; }
+        }
+      }
+      draw() { ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fillStyle = this.color + '0.5)'; ctx.fill(); }
+    }
+    function initParticles() { particles = []; const n = isTouch ? 30 : 70; for (let i = 0; i < n; i++) particles.push(new Particle()); }
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].update(); particles[i].draw();
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x, dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 120) { ctx.beginPath(); ctx.strokeStyle = 'rgba(56, 189, 248, ' + (0.1 * (1 - dist / 120)) + ')'; ctx.lineWidth = 0.5; ctx.moveTo(particles[i].x, particles[i].y); ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke(); }
+        }
+      }
+      requestAnimationFrame(animateParticles);
+    }
+    window.addEventListener('resize', () => { resizeCanvas(); initParticles(); });
+    window.addEventListener('mousemove', (e) => { mouse.x = e.x; mouse.y = e.y; });
+    window.addEventListener('mouseout', () => { mouse.x = null; mouse.y = null; });
+    resizeCanvas(); initParticles(); animateParticles();
+
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => { navbar.classList.toggle('nav-scrolled', window.scrollY > 50); });
+
+    const mobileMenu = document.getElementById('mobile-menu');
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => mobileMenu.classList.add('open'));
+    document.getElementById('mobile-menu-close').addEventListener('click', () => mobileMenu.classList.remove('open'));
+    mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.remove('open')));
+
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('active'); revealObserver.unobserve(entry.target); } });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+    const revealElements = document.querySelectorAll('.reveal, .stagger-children');
+    revealElements.forEach(el => revealObserver.observe(el));
+    requestAnimationFrame(() => {
+      revealElements.forEach(el => {
+        el.classList.add('animate');
+        const r = el.getBoundingClientRect();
+        if (r.top < window.innerHeight && r.bottom > 0) el.classList.add('active');
+      });
+    });
+
+    // 咨询表单：构造 mailto 链接，打开访客邮件客户端发送（不经第三方服务器）。
+    document.getElementById('contact-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const company = document.getElementById('company').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const service = document.getElementById('service').value;
+      const message = document.getElementById('message').value.trim();
+      const subject = '【毕链科技咨询】' + service + (company ? ' - ' + company : '');
+      const bodyText = '姓名：' + name + '\n公司：' + company + '\n邮箱：' + email + '\n感兴趣的方向：' + service + '\n\n项目需求：\n' + message;
+      window.location.href = 'mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(bodyText);
+      const note = document.getElementById('form-message');
+      note.classList.remove('hidden');
+      setTimeout(() => note.classList.add('hidden'), 6000);
+    });
+
+    const NEWS_API = 'https://www.byteonchain.com/cms/wp-json/wp/v2';
+    const NEWS_CACHE_KEY = 'bilian_news_cache_v1';
+    const NEWS_CACHE_TTL = 10 * 60 * 1000;
+    function decodeEntities(str) { const t = document.createElement('textarea'); t.innerHTML = str; return t.value; }
+    function formatDate(iso) { const d = new Date(iso); return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日'; }
+    function stripHtml(html) { const t = document.createElement('div'); t.innerHTML = html; return (t.textContent || '').replace(/\[…\]|\[\.\.\.\]/g, '…').trim(); }
+    function renderNews(grid, posts) {
+      if (!posts || posts.length === 0) { grid.innerHTML = '<div class="col-span-full glass-card rounded-2xl p-8 text-center text-slate-400">暂无资讯</div>'; return; }
+      grid.innerHTML = posts.map(p => {
+        const title = decodeEntities(p.title.rendered);
+        const excerpt = stripHtml(p.excerpt.rendered).slice(0, 90);
+        return '<a href="' + p.link + '" target="_blank" rel="noopener" class="glass-card rounded-2xl p-6 group hover:border-brand-cyan/30 transition-all duration-300 block">'
+          + '<div class="flex items-center justify-between mb-4"><span class="inline-block px-3 py-1 rounded-full text-xs font-medium text-brand-cyan bg-brand-cyan/10 border border-brand-cyan/20">资讯</span>'
+          + '<time class="text-xs text-slate-500">' + formatDate(p.date) + '</time></div>'
+          + '<h3 class="text-lg font-semibold text-white mb-3 leading-snug group-hover:text-brand-cyan transition-colors" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">' + title + '</h3>'
+          + '<p class="text-sm text-slate-400 leading-relaxed mb-4" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">' + excerpt + '</p>'
+          + '<span class="inline-flex items-center gap-1 text-sm text-brand-cyan">阅读全文 →</span></a>';
+      }).join('');
+    }
+    async function loadNews() {
+      const grid = document.getElementById('news-grid');
+      if (!grid) return;
+      try {
+        const cached = JSON.parse(localStorage.getItem(NEWS_CACHE_KEY) || 'null');
+        if (cached && Date.now() - cached.ts < NEWS_CACHE_TTL && cached.posts && cached.posts.length) { renderNews(grid, cached.posts); return; }
+      } catch (e) {}
+      try {
+        const res = await fetch(NEWS_API + '/posts?per_page=6&orderby=date&order=desc');
+        if (!res.ok) throw new Error('WP API HTTP ' + res.status);
+        const posts = await res.json();
+        try { localStorage.setItem(NEWS_CACHE_KEY, JSON.stringify({ ts: Date.now(), posts })); } catch (e) {}
+        renderNews(grid, posts);
+      } catch (err) {
+        grid.innerHTML = '<div class="col-span-full glass-card rounded-2xl p-8 text-center"><p class="text-slate-400 mb-4">资讯加载失败，请稍后重试</p><a href="https://www.byteonchain.com/cms/blog/" target="_blank" rel="noopener" class="text-brand-cyan hover:underline">直接访问资讯页面</a></div>';
+      }
+    }
+    loadNews();
+  </script>
+</body>
+</html>
